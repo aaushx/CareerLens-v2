@@ -19,6 +19,7 @@ SKILLS_CATEGORIES = {
         "matlab",
         "scala",
         "perl",
+        "dart",
     ],
     "Frontend": ["html", "css", "tailwind", "bootstrap", "sass", "less", "html5", "css3"],
     "Backend": [
@@ -33,6 +34,9 @@ SKILLS_CATEGORIES = {
         "rails",
         "asp.net",
         "graphql",
+        "rest api",
+        "rest apis",
+        "microservices",
     ],
     "Database": [
         "sql",
@@ -46,6 +50,9 @@ SKILLS_CATEGORIES = {
         "cassandra",
         "mariadb",
         "dynamodb",
+        "supabase",
+        "firebase",
+        "prisma",
     ],
     "DevOps": [
         "docker",
@@ -89,6 +96,8 @@ SKILLS_CATEGORIES = {
         "laravel",
         "rails",
         "nuxt.js",
+        "flutter",
+        "react native",
     ],
     "Tools": [
         "tesseract",
@@ -104,6 +113,11 @@ SKILLS_CATEGORIES = {
         "babel",
         "vite",
         "postman",
+        "figma",
+        "jira",
+        "linux",
+        "power bi",
+        "excel",
     ],
     "Version Control": ["git", "github", "gitlab", "bitbucket", "svn"],
 }

@@ -38,6 +38,13 @@
 </head>
 <body class="cl-dashboard-body">
 
+  <!-- Animated Aurora Mesh Background -->
+  <div class="cl-aurora-bg" aria-hidden="true">
+    <div class="cl-aurora-orb orb-1"></div>
+    <div class="cl-aurora-orb orb-2"></div>
+    <div class="cl-aurora-orb orb-3"></div>
+  </div>
+
   <!-- Atmospheric Spotlight Beams -->
   <div class="cl-spotlight-left" aria-hidden="true"></div>
   <div class="cl-spotlight-right" aria-hidden="true"></div>
@@ -97,7 +104,7 @@
       <!-- Core Metrics Row -->
       <div class="cl-gauge-grid" role="region" aria-label="Score metrics">
         <!-- Overall ATS Score -->
-        <div class="cl-gauge-card">
+        <div class="cl-gauge-card cl-tilt-card">
           <div class="label-mono">Overall ATS</div>
           <div class="cl-ring-container" role="img" aria-labelledby="ats-score-label">
             <svg viewBox="0 0 100 100">
@@ -109,11 +116,11 @@
             </svg>
             <div class="cl-ring-label" id="text-gauge-final" aria-live="polite">0%</div>
           </div>
-          <div class="cl-gauge-subtitle">Match Ratio</div>
+          <div class="cl-gauge-subtitle">Est. Match Ratio</div>
         </div>
 
         <!-- Skill Match -->
-        <div class="cl-gauge-card">
+        <div class="cl-gauge-card cl-tilt-card">
           <div class="label-mono">Skill Match</div>
           <div class="cl-ring-container" role="img">
             <svg viewBox="0 0 100 100">
@@ -128,9 +135,9 @@
           <div class="cl-gauge-subtitle">Required Stack</div>
         </div>
 
-        <!-- Semantic Relevance -->
-        <div class="cl-gauge-card">
-          <div class="label-mono">Semantic Fit</div>
+        <!-- TF-IDF Relevance -->
+        <div class="cl-gauge-card cl-tilt-card">
+          <div class="label-mono">TF-IDF Fit</div>
           <div class="cl-ring-container" role="img">
             <svg viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="42" fill="none" class="cl-gauge-track" stroke-width="5"/>
@@ -141,11 +148,11 @@
             </svg>
             <div class="cl-ring-label" id="text-gauge-semantic" aria-live="polite">0%</div>
           </div>
-          <div class="cl-gauge-subtitle">Context Relevance</div>
+          <div class="cl-gauge-subtitle">Text Relevance</div>
         </div>
 
         <!-- Profile Strength -->
-        <div class="cl-gauge-card">
+        <div class="cl-gauge-card cl-tilt-card">
           <div class="label-mono">Profile Level</div>
           <div class="cl-strength-icon" id="profile-strength-icon">
             <span class="material-symbols-outlined" style="font-size:32px;">verified</span>
@@ -314,11 +321,10 @@
           <p class="cl-page-subtitle">PREVIOUS RESUME ANALYSIS REPORTS STORED IN THIS SESSION</p>
         </div>
         <div class="cl-page-actions">
-          <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);border-radius:var(--radius-pill);padding:0 14px;height:36px;">
+          <div class="cl-history-search-wrap">
             <span class="material-symbols-outlined" style="font-size:16px;color:var(--text-muted);">search</span>
             <input type="text" id="history-search-input" placeholder="Search scans..."
                    oninput="filterHistoryList(this.value)"
-                   style="background:none;border:none;outline:none;color:var(--text-primary);font-size:13px;width:160px;"
                    aria-label="Search scan history" />
           </div>
           <button class="btn-cl-secondary" onclick="sortHistory('date')" style="padding:8px 14px;">

@@ -64,7 +64,7 @@ def generate_pdf_report(data: dict) -> BytesIO:
         [
             Paragraph("<b>Overall Score</b>", body_style),
             Paragraph("<b>Skill Match</b>", body_style),
-            Paragraph("<b>Semantic Match</b>", body_style),
+            Paragraph("<b>TF-IDF Match</b>", body_style),
             Paragraph("<b>Resume Strength</b>", body_style),
         ],
         [

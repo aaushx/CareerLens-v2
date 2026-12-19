@@ -74,6 +74,11 @@ document.addEventListener('DOMContentLoaded', () => {
     initScrollReveal();
 
     /* =============================================
+       0.2 3D PERSPECTIVE TILT & HERO PARALLAX
+       ============================================= */
+    init3DTilt();
+
+    /* =============================================
        1. ROUTING & TAB SWITCHING
        ============================================= */
     const tabViews = document.querySelectorAll('.tab-view-lens');
@@ -1099,7 +1104,7 @@ function rebuildCharts(data) {
         }
 
         const metrics = data.metrics || {};
-        const scoreLabels = ['Overall ATS', 'Skill Match', 'Semantic Fit', 'Resume Strength'];
+        const scoreLabels = ['Overall ATS', 'Skill Match', 'TF-IDF Fit', 'Resume Strength'];
         const scoreValues = [
             Math.round(metrics.final_score || 0),
             Math.round(metrics.skill_match || 0),
@@ -1486,5 +1491,54 @@ function applyTheme(theme, redrawCharts = true) {
     // Rebuild Chart.js canvas if dashboard scan data is active
     if (redrawCharts && window.currentActiveScanPayload) {
         rebuildCharts(window.currentActiveScanPayload);
+    }
+}
+
+/* =============================================
+   10. PURE-JS 3D PERSPECTIVE TILT & HERO STAGE
+   Respects prefers-reduced-motion & touch devices
+   ============================================= */
+function init3DTilt() {
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (prefersReduced || isCoarsePointer) return;
+
+    const tiltCards = document.querySelectorAll('.cl-tilt-card');
+    tiltCards.forEach(card => {
+        card.addEventListener('pointermove', (e) => {
+            const rect = card.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+            const rotY = (px - 0.5) * 9;
+            const rotX = (0.5 - py) * 9;
+            card.style.setProperty('--rx', `${rotX.toFixed(2)}deg`);
+            card.style.setProperty('--ry', `${rotY.toFixed(2)}deg`);
+            card.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
+            card.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
+        });
+
+        card.addEventListener('pointerleave', () => {
+            card.style.setProperty('--rx', '0deg');
+            card.style.setProperty('--ry', '0deg');
+        });
+    });
+
+    const heroStage = document.querySelector('.cl-hero-3d-stage');
+    const heroWrapper = document.querySelector('.cl-hero-mockup-wrapper');
+    if (heroStage && heroWrapper) {
+        heroWrapper.addEventListener('pointermove', (e) => {
+            const rect = heroWrapper.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const px = (e.clientX - rect.left) / rect.width - 0.5;
+            const py = (e.clientY - rect.top) / rect.height - 0.5;
+            heroStage.style.animation = 'none';
+            heroStage.style.transform = `rotateY(${(-6 + px * 16).toFixed(2)}deg) rotateX(${(3 - py * 14).toFixed(2)}deg)`;
+        });
+
+        heroWrapper.addEventListener('pointerleave', () => {
+            heroStage.style.transform = '';
+            heroStage.style.animation = '';
+        });
     }
 }

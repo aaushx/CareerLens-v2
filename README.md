@@ -1,20 +1,20 @@
 # CareerLens AI 🚀
 
-[![CI Workflow](https://github.com/aaushx/CareerLens-v1/actions/workflows/ci.yml/badge.svg)](https://github.com/aaushx/CareerLens-v1/actions)
+[![CI Workflow](https://github.com/aaushx/CareerLens-v2/actions/workflows/ci.yml/badge.svg)](https://github.com/aaushx/CareerLens-v2/actions)
 [![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Framework: Flask](https://img.shields.io/badge/Framework-Flask%203.1-black.svg)](https://flask.palletsprojects.com/)
 
-**CareerLens AI** is an AI-powered ATS resume analysis platform that evaluates resumes against job descriptions using NLP, semantic similarity, skill matching, OCR, and actionable optimization insights.
+**CareerLens AI** is an AI-powered ATS resume analysis platform that evaluates resumes against job descriptions using TF-IDF text similarity, skill matching, OCR, and actionable optimization insights.
 
-It allows candidates and professionals to see their resume through the eyes of enterprise Applicant Tracking Systems and technical recruiters — providing instant ATS scoring, keyword match density, semantic fit analysis, skill gap identification with interactive roadmaps, and downloadable executive PDF reports.
+It allows candidates and professionals to see their resume through the eyes of enterprise Applicant Tracking Systems and technical recruiters — providing instant ATS scoring, keyword match density, TF-IDF fit analysis, skill gap identification with interactive roadmaps, and downloadable executive PDF reports.
 
 ---
 
 ## 🌟 Key Features
 
 1. **AI ATS Scoring Engine** — Simulates how enterprise parsing algorithms score candidate resumes against target job specifications.
-2. **Semantic Similarity Analysis** — Uses TF-IDF vectorization with cosine similarity to evaluate semantic context alignment without heavy model memory overhead.
+2. **TF-IDF Text Similarity** — Uses TF-IDF vectorization with cosine similarity to measure keyword overlap between resume and job description, without heavy model memory overhead. It matches words, not meaning.
 3. **Skill Gap Intelligence** — Cross-references technical terms, tools, frameworks, and programming languages to detect missing qualifications with priority impact metrics.
 4. **PDF Link Annotation Extraction** — Inspects embedded clickable hyperlink annotations (e.g. LinkedIn, GitHub, portfolio) to ensure contact profiles are detected even when formatted as anchor text.
 5. **Actionable Learning Roadmaps** — Generates step-by-step, phased learning schedules to help candidates bridge identified technical gaps.
@@ -27,7 +27,7 @@ It allows candidates and professionals to see their resume through the eyes of e
 ## 🛠 Technology Stack
 
 * **Frontend**: Vanilla HTML5, Vanilla CSS3 (Obsidian Dark & High-Contrast Light Design System), Vanilla JavaScript (Modular ES6), Chart.js (Radar & Component Breakdown charts), Material Symbols, Bootstrap 5 (modal components).
-* **Backend**: Python 3.10+, Flask, SQLite (Data persistence), PyMuPDF (PDF text & annotation extraction), PyTesseract (OCR layers), scikit-learn (TF-IDF semantic similarity), ReportLab (PDF reporting).
+* **Backend**: Python 3.10+, Flask, SQLite (Data persistence), PyMuPDF (PDF text & annotation extraction), PyTesseract (OCR layers), scikit-learn (TF-IDF text similarity), ReportLab (PDF reporting).
 
 ---
 
@@ -35,8 +35,8 @@ It allows candidates and professionals to see their resume through the eyes of e
 
 ### 1. Clone Repository
 ```bash
-git clone https://github.com/aaushx/CareerLens-v1.git
-cd CareerLens-v1
+git clone https://github.com/aaushx/CareerLens-v2.git
+cd CareerLens-v2
 ```
 
 ### 2. Configure Virtual Environment & Install Dependencies
@@ -61,7 +61,7 @@ pip install -r requirements.txt
 
 ### 4. Run the Application
 ```bash
-python app.py
+python wsgi.py
 ```
 Access the application at `http://127.0.0.1:5000/`.
 
@@ -115,8 +115,8 @@ CareerLens/
 ├── tests/
 │   └── test_ocr.py            # Unit tests for OCR and link extraction
 ├── docs/                      # Architectural and deployment guides
-├── app.py                     # Core Flask application and analysis engine
-├── database.py                # SQLite database interface
+├── app/                       # Flask package: routes, services, data, database
+├── wsgi.py                    # Application entry point
 ├── Dockerfile                 # Multi-stage container definition
 ├── docker-compose.yml         # Container orchestration configuration
 ├── render.yaml                # Render cloud deployment blueprint

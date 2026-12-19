@@ -1496,49 +1496,143 @@ function applyTheme(theme, redrawCharts = true) {
 
 /* =============================================
    10. PURE-JS 3D PERSPECTIVE TILT & HERO STAGE
-   Respects prefers-reduced-motion & touch devices
+   rAF-throttled, cached bounds, lerped, pauses
+   when tab hidden or hero is off-screen.
+   Respects prefers-reduced-motion, touch & mobile.
    ============================================= */
 function init3DTilt() {
     const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    if (prefersReduced || isCoarsePointer) return;
+    const aurora = document.querySelector('.cl-aurora-bg');
+    const heroStage = document.querySelector('.cl-hero-3d-stage');
+    const heroSection = document.getElementById('product') || document.querySelector('.cl-hero-exact');
+
+    // Pause aurora & hero ambient animations when tab is hidden or hero is off-screen
+    let isHeroVisible = true;
+    const syncAmbientPause = () => {
+        const shouldPause = document.hidden || !isHeroVisible || prefersReduced;
+        if (aurora) aurora.classList.toggle('is-paused', shouldPause);
+        if (heroStage) heroStage.classList.toggle('is-paused', shouldPause);
+    };
+
+    document.addEventListener('visibilitychange', syncAmbientPause, { passive: true });
+
+    if (heroSection && 'IntersectionObserver' in window) {
+        const heroObserver = new IntersectionObserver((entries) => {
+            isHeroVisible = entries.some(entry => entry.isIntersecting);
+            syncAmbientPause();
+        }, { threshold: 0.05 });
+        heroObserver.observe(heroSection);
+    }
+
+    syncAmbientPause();
+
+    // Disable interactive 3D tilt for reduced motion, touch, or small screens
+    if (prefersReduced || isCoarsePointer || window.innerWidth <= 860) return;
 
     const tiltCards = document.querySelectorAll('.cl-tilt-card');
     tiltCards.forEach(card => {
+        let rect = null;
+        let rafId = null;
+        let targetRx = 0, targetRy = 0;
+        let curRx = 0, curRy = 0;
+        let targetGx = 50, targetGy = 50;
+        let hovering = false;
+
+        const tick = () => {
+            curRx += (targetRx - curRx) * 0.16;
+            curRy += (targetRy - curRy) * 0.16;
+            card.style.setProperty('--rx', `${curRx.toFixed(2)}deg`);
+            card.style.setProperty('--ry', `${curRy.toFixed(2)}deg`);
+            card.style.setProperty('--gx', `${targetGx.toFixed(1)}%`);
+            card.style.setProperty('--gy', `${targetGy.toFixed(1)}%`);
+
+            const settled = Math.abs(targetRx - curRx) < 0.05 && Math.abs(targetRy - curRy) < 0.05;
+            if (hovering || !settled) {
+                rafId = requestAnimationFrame(tick);
+            } else {
+                rafId = null;
+                card.style.setProperty('--rx', '0deg');
+                card.style.setProperty('--ry', '0deg');
+                card.classList.remove('is-tilting');
+            }
+        };
+
+        card.addEventListener('pointerenter', () => {
+            if (window.innerWidth <= 860) return;
+            rect = card.getBoundingClientRect();
+            hovering = true;
+            card.classList.add('is-tilting');
+        }, { passive: true });
+
         card.addEventListener('pointermove', (e) => {
-            const rect = card.getBoundingClientRect();
-            if (!rect.width || !rect.height) return;
-            const px = (e.clientX - rect.left) / rect.width;
-            const py = (e.clientY - rect.top) / rect.height;
-            const rotY = (px - 0.5) * 9;
-            const rotX = (0.5 - py) * 9;
-            card.style.setProperty('--rx', `${rotX.toFixed(2)}deg`);
-            card.style.setProperty('--ry', `${rotY.toFixed(2)}deg`);
-            card.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
-            card.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
-        });
+            if (!hovering || !rect || !rect.width || !rect.height) return;
+            const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+            const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+            targetRy = (px - 0.5) * 8;
+            targetRx = (0.5 - py) * 8;
+            targetGx = px * 100;
+            targetGy = py * 100;
+            if (!rafId) rafId = requestAnimationFrame(tick);
+        }, { passive: true });
 
         card.addEventListener('pointerleave', () => {
-            card.style.setProperty('--rx', '0deg');
-            card.style.setProperty('--ry', '0deg');
-        });
+            hovering = false;
+            rect = null;
+            targetRx = 0;
+            targetRy = 0;
+            if (!rafId) rafId = requestAnimationFrame(tick);
+        }, { passive: true });
     });
 
-    const heroStage = document.querySelector('.cl-hero-3d-stage');
     const heroWrapper = document.querySelector('.cl-hero-mockup-wrapper');
     if (heroStage && heroWrapper) {
+        let rect = null;
+        let rafId = null;
+        let targetRx = 3, targetRy = -7;
+        let curRx = 3, curRy = -7;
+        let hovering = false;
+
+        const tickHero = () => {
+            curRx += (targetRx - curRx) * 0.12;
+            curRy += (targetRy - curRy) * 0.12;
+            heroStage.style.transform = `rotateY(${curRy.toFixed(2)}deg) rotateX(${curRx.toFixed(2)}deg)`;
+
+            const settled = Math.abs(targetRx - curRx) < 0.05 && Math.abs(targetRy - curRy) < 0.05;
+            if (hovering || !settled) {
+                rafId = requestAnimationFrame(tickHero);
+            } else {
+                rafId = null;
+                if (!hovering) {
+                    heroStage.style.transform = '';
+                    heroStage.classList.remove('is-tilting');
+                    syncAmbientPause();
+                }
+            }
+        };
+
+        heroWrapper.addEventListener('pointerenter', () => {
+            if (window.innerWidth <= 860) return;
+            rect = heroWrapper.getBoundingClientRect();
+            hovering = true;
+            heroStage.classList.add('is-tilting', 'is-paused');
+        }, { passive: true });
+
         heroWrapper.addEventListener('pointermove', (e) => {
-            const rect = heroWrapper.getBoundingClientRect();
-            if (!rect.width || !rect.height) return;
+            if (!hovering || !rect || !rect.width || !rect.height) return;
             const px = (e.clientX - rect.left) / rect.width - 0.5;
             const py = (e.clientY - rect.top) / rect.height - 0.5;
-            heroStage.style.animation = 'none';
-            heroStage.style.transform = `rotateY(${(-6 + px * 16).toFixed(2)}deg) rotateX(${(3 - py * 14).toFixed(2)}deg)`;
-        });
+            targetRy = -6 + px * 12;
+            targetRx = 3 - py * 10;
+            if (!rafId) rafId = requestAnimationFrame(tickHero);
+        }, { passive: true });
 
         heroWrapper.addEventListener('pointerleave', () => {
-            heroStage.style.transform = '';
-            heroStage.style.animation = '';
-        });
+            hovering = false;
+            rect = null;
+            targetRx = 3;
+            targetRy = -7;
+            if (!rafId) rafId = requestAnimationFrame(tickHero);
+        }, { passive: true });
     }
 }

@@ -1781,74 +1781,87 @@ html, body {
   max-width: 100%;
 }
 
-/* ── Animated Aurora Mesh Background ── */
+/* ── Animated Aurora Mesh Background (GPU-light, transform-only) ── */
 .cl-aurora-bg {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
+  contain: strict;
+  transform: translate3d(0, 0, 0);
 }
 
 .cl-aurora-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.75;
-  will-change: transform;
+  filter: blur(48px);
+  opacity: 0.65;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 .cl-aurora-orb.orb-1 {
-  width: 52vw;
-  height: 52vw;
-  max-width: 680px;
-  max-height: 680px;
-  top: -18%;
-  left: -10%;
-  background: radial-gradient(circle, var(--aurora-1) 0%, transparent 70%);
-  animation: auroraDrift1 18s ease-in-out infinite alternate;
+  width: 44vw;
+  height: 44vw;
+  max-width: 540px;
+  max-height: 540px;
+  top: -16%;
+  left: -8%;
+  background: radial-gradient(circle, var(--aurora-1) 0%, transparent 68%);
+  animation: auroraDrift1 24s ease-in-out infinite alternate;
 }
 
 .cl-aurora-orb.orb-2 {
-  width: 48vw;
-  height: 48vw;
-  max-width: 620px;
-  max-height: 620px;
-  top: 12%;
-  right: -12%;
-  background: radial-gradient(circle, var(--aurora-2) 0%, transparent 70%);
-  animation: auroraDrift2 22s ease-in-out infinite alternate;
+  width: 40vw;
+  height: 40vw;
+  max-width: 480px;
+  max-height: 480px;
+  top: 14%;
+  right: -10%;
+  background: radial-gradient(circle, var(--aurora-2) 0%, transparent 68%);
+  animation: auroraDrift2 28s ease-in-out infinite alternate;
 }
 
+/* Hide 3rd orb on desktop too to reduce overdraw while preserving dual-tone mesh */
 .cl-aurora-orb.orb-3 {
-  width: 44vw;
-  height: 44vw;
-  max-width: 560px;
-  max-height: 560px;
-  bottom: -18%;
-  left: 24%;
-  background: radial-gradient(circle, var(--aurora-3) 0%, transparent 70%);
-  animation: auroraDrift3 26s ease-in-out infinite alternate;
+  display: none;
+}
+
+/* Pause aurora when tab is hidden or hero is off-screen */
+.cl-aurora-bg.is-paused .cl-aurora-orb {
+  animation-play-state: paused;
+}
+
+/* Contain fixed spotlights to avoid scroll repaints */
+.cl-spotlight-left,
+.cl-spotlight-right {
+  contain: strict;
+  transform: translate3d(0, 0, 0);
 }
 
 @keyframes auroraDrift1 {
   0%   { transform: translate3d(0, 0, 0) scale(1); }
-  100% { transform: translate3d(8vw, 6vh, 0) scale(1.12); }
+  100% { transform: translate3d(6vw, 4vh, 0) scale(1.06); }
 }
 
 @keyframes auroraDrift2 {
-  0%   { transform: translate3d(0, 0, 0) scale(1.05); }
-  100% { transform: translate3d(-7vw, 10vh, 0) scale(0.95); }
+  0%   { transform: translate3d(0, 0, 0) scale(1.02); }
+  100% { transform: translate3d(-5vw, 7vh, 0) scale(0.96); }
 }
 
-@keyframes auroraDrift3 {
-  0%   { transform: translate3d(0, 0, 0) scale(0.98); }
-  100% { transform: translate3d(6vw, -8vh, 0) scale(1.1); }
-}
-
-/* ── Layered Glassmorphism Surfaces ── */
+/* ── Layered Glassmorphism Surfaces (tuned blur for 60fps) ── */
 .cl-floating-navbar,
-.cl-bottom-nav-capsule,
+.cl-bottom-nav-capsule {
+  background: var(--glass-surface-strong);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 12px 30px -16px rgba(0, 0, 0, 0.5);
+}
+
 .cl-upload-panel,
 .cl-feature-card-exact,
 .cl-about-inner,
@@ -1860,12 +1873,12 @@ html, body {
 .cl-float-skills-card,
 .cl-scan-modal-card {
   background: var(--glass-surface);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--glass-border);
   box-shadow:
     inset 0 1px 0 var(--glass-highlight),
-    0 18px 44px -18px rgba(0, 0, 0, 0.55);
+    0 14px 32px -18px rgba(0, 0, 0, 0.5);
 }
 
 [data-theme="light"] .cl-floating-navbar,
@@ -1882,7 +1895,19 @@ html, body {
 [data-theme="light"] .cl-scan-modal-card {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 16px 38px -18px rgba(15, 23, 42, 0.14);
+    0 12px 28px -18px rgba(15, 23, 42, 0.12);
+}
+
+/* Below-the-fold scroll performance */
+.cl-features-section-exact,
+.cl-about-section-exact,
+.cl-footer-exact {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+.cl-footer-exact {
+  contain-intrinsic-size: auto 120px;
 }
 
 /* ── 3D Perspective Tilt Cards with Cursor Glare ── */
@@ -1894,9 +1919,10 @@ html, body {
   position: relative;
   transform-style: preserve-3d;
   transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.25s ease,
-              box-shadow 0.25s ease;
+  transition: border-color 0.2s ease;
+}
+
+.cl-tilt-card.is-tilting {
   will-change: transform;
 }
 
@@ -1908,31 +1934,28 @@ html, body {
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
-    260px circle at var(--gx) var(--gy),
-    rgba(255, 255, 255, 0.12),
-    transparent 60%
+    220px circle at var(--gx) var(--gy),
+    rgba(255, 255, 255, 0.10),
+    transparent 62%
   );
-  transition: opacity 0.25s ease;
+  transition: opacity 0.2s ease;
   z-index: 2;
 }
 
 [data-theme="light"] .cl-tilt-card::after {
   background: radial-gradient(
-    260px circle at var(--gx) var(--gy),
-    rgba(99, 102, 241, 0.08),
-    transparent 60%
+    220px circle at var(--gx) var(--gy),
+    rgba(99, 102, 241, 0.07),
+    transparent 62%
   );
 }
 
-.cl-tilt-card:hover::after {
+.cl-tilt-card.is-tilting::after {
   opacity: 1;
 }
 
 .cl-tilt-card:hover {
   border-color: var(--border-hover);
-  box-shadow:
-    inset 0 1px 0 var(--glass-highlight),
-    0 24px 52px -18px rgba(0, 0, 0, 0.65);
 }
 
 /* ── 3D Floating Hero Visual ── */
@@ -1946,12 +1969,19 @@ html, body {
   align-items: center;
   justify-content: center;
   transform-style: preserve-3d;
-  transform: rotateY(-8deg) rotateX(4deg);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: heroStageFloat 7s ease-in-out infinite;
+  transform: rotateY(-7deg) rotateX(3deg);
+  animation: heroStageFloat 9s ease-in-out infinite;
   width: 100%;
   max-width: 390px;
   min-height: 410px;
+}
+
+.cl-hero-3d-stage.is-paused {
+  animation-play-state: paused;
+}
+
+.cl-hero-3d-stage.is-tilting {
+  will-change: transform;
 }
 
 .cl-mock-container {
@@ -1964,71 +1994,75 @@ html, body {
 .cl-float-score-card {
   transform: translateZ(42px);
   background: var(--glass-surface-strong);
-  animation: floatLayerScore 5.4s ease-in-out infinite;
+  animation: floatLayerScore 6.5s ease-in-out infinite;
 }
 
 .cl-float-skills-card {
   transform: translateZ(56px);
   background: var(--glass-surface-strong);
-  animation: floatLayerSkills 6s ease-in-out 1.2s infinite;
+  animation: floatLayerSkills 7.5s ease-in-out 1.2s infinite;
+}
+
+.cl-hero-3d-stage.is-paused .cl-float-score-card,
+.cl-hero-3d-stage.is-paused .cl-float-skills-card {
+  animation-play-state: paused;
 }
 
 @keyframes heroStageFloat {
-  0%, 100% { transform: rotateY(-8deg) rotateX(4deg) translateY(0px); }
-  50%      { transform: rotateY(-4deg) rotateX(2deg) translateY(-8px); }
+  0%, 100% { transform: rotateY(-7deg) rotateX(3deg) translate3d(0, 0, 0); }
+  50%      { transform: rotateY(-4deg) rotateX(2deg) translate3d(0, -6px, 0); }
 }
 
 @keyframes floatLayerScore {
-  0%, 100% { transform: translateZ(42px) translateY(0px); }
-  50%      { transform: translateZ(42px) translateY(-10px); }
+  0%, 100% { transform: translateZ(42px) translate3d(0, 0, 0); }
+  50%      { transform: translateZ(42px) translate3d(0, -8px, 0); }
 }
 
 @keyframes floatLayerSkills {
-  0%, 100% { transform: translateZ(56px) translateY(0px); }
-  50%      { transform: translateZ(56px) translateY(-8px); }
+  0%, 100% { transform: translateZ(56px) translate3d(0, 0, 0); }
+  50%      { transform: translateZ(56px) translate3d(0, -6px, 0); }
 }
 
-/* Accent bar shimmer on mock score */
+/* Accent bar on mock score */
 .cl-float-score-fill {
   background: linear-gradient(90deg, var(--accent-indigo), var(--accent-match));
-  box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
 }
 
-/* Subtle dot pulse on hero mock */
+/* Subtle dot pattern on hero mock */
 .cl-mock-dot-box {
   background-image: radial-gradient(circle, rgba(129, 140, 248, 0.35) 1.2px, transparent 1.2px);
   background-size: 11px 11px;
 }
 
-/* ── Smooth Entrance Animations ── */
+/* ── Smooth Entrance Animations (transform + opacity only, short, once) ── */
 .cl-enter {
-  animation: clFadeUp3D 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: clFadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
 }
-.cl-enter-delay-1 { animation-delay: 0.08s; }
-.cl-enter-delay-2 { animation-delay: 0.16s; }
-.cl-enter-delay-3 { animation-delay: 0.24s; }
+.cl-enter-delay-1 { animation-delay: 0.05s; }
+.cl-enter-delay-2 { animation-delay: 0.1s; }
+.cl-enter-delay-3 { animation-delay: 0.15s; }
 
-@keyframes clFadeUp3D {
+@keyframes clFadeUp {
   from {
     opacity: 0;
-    transform: perspective(900px) translateY(20px) rotateX(6deg);
+    transform: translate3d(0, 14px, 0);
   }
   to {
     opacity: 1;
-    transform: perspective(900px) translateY(0) rotateX(0deg);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .tab-view-lens.active {
-  animation: clTabIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: clTabIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
 }
 
 @keyframes clTabIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
-/* ── Animated & Glowing Score Rings ── */
+/* ── Animated Score Rings (no heavy drop-shadow filter repaint) ── */
 .cl-ring-container {
   position: relative;
   width: 108px;
@@ -2036,23 +2070,12 @@ html, body {
   margin-bottom: 12px;
 }
 
-#gauge-final {
-  stroke: var(--accent-indigo);
-  filter: drop-shadow(0 0 8px var(--ring-glow));
-}
-
-#gauge-skill {
-  stroke: var(--accent-match);
-  filter: drop-shadow(0 0 7px rgba(16, 185, 129, 0.32));
-}
-
-#gauge-semantic {
-  stroke: var(--accent-cyan);
-  filter: drop-shadow(0 0 7px rgba(56, 189, 248, 0.32));
-}
+#gauge-final { stroke: var(--accent-indigo); }
+#gauge-skill { stroke: var(--accent-match); }
+#gauge-semantic { stroke: var(--accent-cyan); }
 
 .cl-ring-container .progress-ring {
-  transition: stroke-dashoffset 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: stroke-dashoffset 0.95s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cl-ring-label {
@@ -2061,24 +2084,57 @@ html, body {
   letter-spacing: -0.02em;
 }
 
-/* ── Hero Button Polish ── */
+/* ── Hero Button Polish (transform only) ── */
 .cl-btn-analyze-rect,
 .btn-cl-primary {
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.25s ease,
-              background 0.2s ease;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              background 0.18s ease;
 }
 
 .cl-btn-analyze-rect:hover,
 .btn-cl-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 26px -8px rgba(129, 140, 248, 0.45);
+  transform: translate3d(0, -2px, 0);
 }
 
 .cl-btn-demo-rect:hover,
 .btn-cl-secondary:hover {
-  transform: translateY(-1px);
+  transform: translate3d(0, -1px, 0);
   border-color: var(--border-hover);
+}
+
+/* Disable expensive blur/backdrop-filter on mobile & low-width screens */
+@media (max-width: 860px) {
+  .cl-aurora-orb {
+    filter: blur(32px);
+    opacity: 0.45;
+    animation: none !important;
+  }
+  .cl-upload-panel,
+  .cl-feature-card-exact,
+  .cl-about-inner,
+  .cl-gauge-card,
+  .cl-section-card,
+  .cl-history-card,
+  .cl-mock-container,
+  .cl-float-score-card,
+  .cl-float-skills-card,
+  .cl-scan-modal-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--glass-surface-strong);
+  }
+  .cl-floating-navbar,
+  .cl-bottom-nav-capsule {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .cl-tilt-card,
+  .cl-tilt-card:hover {
+    transform: none !important;
+  }
+  .cl-tilt-card::after {
+    display: none !important;
+  }
 }
 
 /* Ensure comfortable tap targets everywhere */
